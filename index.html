@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signal & Static</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #f3eee5;
+      --bg-deep: #ece4d8;
+      --paper: rgba(255, 251, 244, 0.84);
+      --ink: #171513;
+      --text: #26221f;
+      --muted: #6f665d;
+      --line: rgba(23, 21, 19, 0.12);
+      --line-strong: rgba(23, 21, 19, 0.2);
+      --shadow: 0 18px 48px rgba(39, 29, 19, 0.08);
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: 1.75;
+      letter-spacing: -0.01em;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.6), transparent 30%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image:
+        linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent 72%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: min(92%, var(--max));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .site-shell {
+      padding: 24px 0 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0 24px;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow,
+    .nav-links a,
+    .meta,
+    .tag,
+    .button,
+    .footer-note,
+    .section-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow,
+    .meta,
+    .footer-note,
+    .section-label,
+    .nav-links a {
+      color: var(--muted);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      font-size: clamp(2.3rem, 5vw, 4.9rem);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 2px;
+      width: 100%;
+      height: 1px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms ease;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.85fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .panel,
+    .post-card,
+    .post-shell,
+    .sidebar-card,
+    .about-card,
+    .archive-card {
+      background: var(--paper);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      border-radius: var(--radius-xl);
+      padding: 34px;
+    }
+
+    .hero-main {
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      bottom: -90px;
+      width: 290px;
+      height: 290px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.85), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-label::before {
+      content: "";
+      width: 36px;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    .hero-title,
+    .section-title,
+    .post-title,
+    .article-title,
+    .sidebar-title,
+    .archive-mini-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.94;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 6vw, 6.3rem);
+      max-width: 8ch;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy,
+    .section-copy,
+    .sidebar-copy,
+    .article-dek,
+    .post-preview {
+      color: var(--text);
+    }
+
+    .hero-copy {
+      max-width: 62ch;
+      font-size: 1.03rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 26px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255,255,255,0.5);
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.8);
+      border-color: rgba(23, 21, 19, 0.28);
+    }
+
+    .button.primary {
+      background: var(--ink);
+      color: #faf6ef;
+      border-color: var(--ink);
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 20px;
+    }
+
+    .sidebar-card,
+    .about-card,
+    .archive-card {
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .sidebar-title {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .archive-mini-title {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      margin-bottom: 10px;
+    }
+
+    .archive-header {
+      margin-bottom: 18px;
+    }
+
+    .section-copy {
+      max-width: 50ch;
+      margin: 0;
+    }
+
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .post-card {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: 330px;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .post-card:hover,
+    .post-card:focus-within {
+      transform: translateY(-2px);
+      border-color: rgba(23,21,19,0.24);
+    }
+
+    .post-title {
+      font-size: 2rem;
+      margin: 0 0 10px;
+    }
+
+    .post-preview {
+      margin: 0 0 18px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.42);
+      color: var(--muted);
+    }
+
+    .sidebar-stack {
+      position: sticky;
+      top: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .list li + li {
+      margin-top: 10px;
+    }
+
+    .archive-list {
+  display: grid;
+  gap: 12px;
+}
+
+.archive-link.hidden-archive-item {
+  display: none;
+}
+
+.archive-toggle {
+  margin-top: 14px;
+}
+
+    .archive-link {
+      display: block;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .archive-link:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .archive-link:hover .archive-mini-title {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .post-shell {
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .post-head {
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .article-title {
+      font-size: clamp(3rem, 5.3vw, 5.2rem);
+      max-width: 11ch;
+      margin: 16px 0 14px;
+    }
+
+    .article-dek {
+      max-width: 60ch;
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .article-body {
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+
+    .article-body p {
+      margin: 0 0 1.2em;
+    }
+
+    .article-body .dropcap:first-letter {
+      float: left;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 4.7rem;
+      line-height: 0.82;
+      padding-right: 10px;
+      margin-top: 6px;
+      color: var(--ink);
+    }
+
+    .article-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+      margin-top: 34px;
+      padding-top: 20px;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .post-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar-stack {
+        position: static;
+      }
+
+      .hero-main {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .site-shell {
+        padding-top: 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .panel,
+      .post-card,
+      .sidebar-card,
+      .about-card,
+      .archive-card,
+      .post-shell {
+        padding: 22px;
+        border-radius: 22px;
+      }
+
+      .hero-actions,
+      .article-nav,
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .article-title {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container site-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">observations on meaning, patterns, and culture</div>
+        <h1 class="brand-title"><a href="#home">Signal & Static</a></h1>
+      </div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#archive" data-nav="archive">Archive</a>
+        <a href="#about" data-nav="about">About</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home-page" class="page active">
+        <section class="hero">
+          <div class="panel hero-main">
+            <div>
+              <div class="section-label">What this site is</div>
+              <h2 class="hero-title">A blog about the coded layer under ordinary life.</h2>
+              <p class="hero-copy">
+                This is where I write about the hidden structures behind everyday meaning: language, music, interfaces, AI, attention, identity, and the signals people use to interpret the world. The point isn’t abstract theory. It’s noticing how meaning actually gets built.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a class="button primary" href="#archive">Browse posts</a>
+              <a class="button" href="#about">Read the about page</a>
+            </div>
+          </div>
+
+          <div class="hero-side">
+            <aside class="sidebar-card">
+              <div class="section-label">Start here</div>
+              <h3 class="sidebar-title">What “meaning” means here</h3>
+              <p class="sidebar-copy">
+                It means looking at how people turn feeling, thought, memory, and identity into things other people can read: words, images, sounds, interfaces, rituals, signals.
+              </p>
+            </aside>
+
+            <aside class="sidebar-card">
+              <div class="section-label">On this site</div>
+              <h3 class="sidebar-title">How it works</h3>
+              <p class="sidebar-copy">
+                Home gives the overview. Archive shows every post. Each card opens a full article page. About explains the blog more clearly, so nothing feels random.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="main-grid">
+          <div>
+            <div class="archive-header">
+              <div class="section-label">Featured posts</div>
+              <h2 class="section-title">Things I keep circling back to</h2>
+              <p class="section-copy">
+                These essays start with normal observations and then follow the structure underneath them.
+              </p>
+            </div>
+            <div class="post-grid" id="featured-grid"></div>
+          </div>
+
+          <aside class="sidebar-stack">
+            <section class="about-card">
+              <div class="section-label">Current obsessions</div>
+              <ul class="list">
+                <li>Why playlists can feel more revealing than self-descriptions</li>
+                <li>Why AI can sound polished without sounding inhabited</li>
+                <li>Why phone-free spaces change the quality of attention</li>
+                <li>Why interfaces are really arguments in visual form</li>
+              </ul>
+            </section>
+
+            <section class="archive-card">
+  <div class="section-label">Quick archive</div>
+  <div class="archive-list" id="mini-archive"></div>
+
+  <button
+    class="button archive-toggle"
+    id="archive-toggle"
+    type="button"
+    aria-expanded="false"
+  >
+    Show more
+  </button>
+</section>
+          </aside>
+        </section>
+      </section>
+
+      <section id="archive-page" class="page">
+        <div class="post-shell">
+          <div class="post-head">
+            <div class="section-label">Archive</div>
+            <h2 class="section-title">All posts</h2>
+            <p class="section-copy">
+              Every essay on the site, all in one place. Click any title to open the full piece.
+            </p>
+          </div>
+          <div class="post-grid" id="archive-grid"></div>
+        </div>
+      </section>
+
+      <section id="about-page" class="page">
+        <div class="post-shell">
+          <div class="post-head">
+            <div class="section-label">About</div>
+            <h2 class="section-title">Why this blog exists</h2>
+            <p class="article-dek">
+              I wanted the site to feel minimal and beautiful, but also actually clear. So this page says exactly what the blog is doing.
+            </p>
+          </div>
+          <div class="article-body">
+            <p class="dropcap">
+              I am interested in what happens when human experience gets translated into forms other people can read. Sometimes that form is language. Sometimes it is music, design, code, a platform, a ritual, a playlist, a meme, or a social cue. I keep noticing that the world is full of structures people move through without always naming them.
+            </p>
+            <p>
+              That is what this blog is for. Not to throw around abstract ideas for no reason, but to make those structures easier to see. I like starting from things that feel ordinary and then asking what hidden logic makes them work: why a concert can feel more real without phones, why slang can say so much so fast, why certain AI writing feels empty even when it is technically correct, why interface design changes behavior before people even realize they are being guided.
+            </p>
+            <p>
+              I keep coming back to the same questions: how do humans create meaning, how do we read one another, and how do patterns become identity, belief, or memory? This site is where I think through those questions in a way that stays personal, readable, and grounded in things people actually experience.
+            </p>
+          </div>
+          <div class="article-nav">
+            <a class="button" href="#archive">Go to the archive</a>
+            <a class="button" href="#home">Back home</a>
+          </div>
+          <footer class="footer">
+            <div class="footer-note">Signal & Static</div>
+            <div class="footer-note">notes on language, music, attention, AI, and design</div>
+          </footer>
+        </div>
+      </section>
+
+      <section id="post-page" class="page"></section>
+    </main>
+  </div>
+
+  <script>
+    const posts = [
+      {
+        slug: 'phone-free-concerts',
+        title: 'What a Phone-Free Concert Restores',
+        date: 'March 5, 2026',
+        readTime: '5 min read',
+        tags: ['attention', 'music', 'presence'],
+        preview: 'At the best shows, I stop thinking about how the night looks from the outside. That shift feels small until I notice how rare it has become.',
+        dek: 'The difference is not nostalgia. It is the difference between inhabiting an experience and managing its image while it is still happening.',
+        body: [
+          'The best shows I’ve been to are the ones where you lose your phone without literally losing it. You still have it. It just stops mattering. Somewhere between the lights going down and the first note settling into the room, the usual impulse to document everything starts to feel out of place. Not wrong, exactly. Just thinner than what is actually happening.',
+          'What interests me about that is not the moral panic version of it, the old complaint that phones ruined everything. Phones did not invent distraction. They just industrialized it. They turned attention into something constantly interrupted, constantly redirected, constantly invited to imagine itself from the outside. A phone-free space cuts that loop. Suddenly, you are not curating evidence that you were moved. You are just moved, or you are not.',
+          'That shift matters because attention is not passive. It changes the texture of what is possible. When my mind is split between the song and the future proof of the song, the experience flattens. The performance becomes content before it even becomes memory. But when there is nothing to do except stay there, the music expands. Tiny things start carrying weight: a rough inhale before a chorus, a delay between lines, the crowd going still instead of louder. Meaning returns in details.',
+          'This is why phone-free spaces feel almost old-fashioned and strangely radical at the same time. They reject the pressure to convert every moment into social proof. They make room for disappearance. And disappearance is part of what gives an experience its force. Not everything meaningful needs to leave behind a clean artifact. Some things become important precisely because they remain partly untranslatable after the fact.',
+          'I keep thinking that this is true beyond concerts. The more a culture pushes us to perform our own perception in real time, the harder it becomes to actually perceive. Maybe presence is not some mystical state. Maybe it is simply what becomes possible once the self-conscious version of the self stops narrating long enough for experience to arrive whole.'
+        ]
+      },
+      {
+        slug: 'playlists-as-autobiographies',
+        title: 'Why Playlists Feel More Personal Than Diaries',
+        date: 'March 3, 2026',
+        readTime: '4 min read',
+        tags: ['identity', 'music', 'systems'],
+        preview: 'A diary explains. A playlist arranges. Sometimes arrangement is the more revealing form.',
+        dek: 'Meaning does not always sit inside a single object. Sometimes it lives in sequence, contrast, and what gets left unsaid.',
+        body: [
+          'People talk about playlists like they are background objects, as if they exist mainly to fill silence or organize songs. But I have always thought playlists reveal people in a way direct self-description often cannot. A person can tell you who they are and still sound generic. A playlist can tell you nothing explicitly and still feel unmistakably specific.',
+          'Part of that is because playlists do not operate through declaration. They operate through relation. One song after another, one mood interrupting the last one, one lyric answering something the previous track could not. The meaning is not housed in a single selection. It accumulates in the transitions. That makes a playlist less like a list and more like syntax. It is not just what is included. It is what follows what, what lingers too long, what arrives too early, what never appears at all.',
+          'I think that is why playlists can feel embarrassingly intimate. They expose patterns people do not always mean to reveal: what kind of longing they return to, what emotional tempo feels like home, whether they want disruption or continuity, whether they build toward release or avoid it. Even the effort to seem unpredictable becomes readable after a while.',
+          'The playlist interests me because it translates internal atmosphere into external structure. It turns taste, memory, and self-mythology into something another person can move through. Not perfectly, of course. Interpretation always slips. But that slippage is part of the point. A playlist does not hand over a stable message. It creates a field of clues.',
+          'Maybe that is why I trust playlists. They do not claim to be complete. They just leave a trail dense enough for someone else to sense the shape of the mind that made them.'
+        ]
+      },
+      {
+        slug: 'why-slang-moves-fast',
+        title: 'Why Slang Moves Faster Than Formal Language',
+        date: 'February 28, 2026',
+        readTime: '5 min read',
+        tags: ['language', 'culture', 'compression'],
+        preview: 'Slang sounds casual, but its efficiency depends on density. It works because it expects a world around it.',
+        dek: 'The less a group has to explain itself, the more language can shrink without losing force.',
+        body: [
+          'Slang gets dismissed as lazy all the time, which is funny because it usually demands more from the listener, not less. Formal language is generous to outsiders. It slows down, spells things out, makes itself legible across distance. Slang assumes closeness. It counts on shared context, shared rhythm, shared social memory. That is why it can do so much in so little space.',
+          'A single phrase can carry tone, allegiance, irony, annoyance, and timing all at once. Change the audience and it stops working. Change the moment and it sounds dead on arrival. That instability is part of its logic. Slang is not broken standard language. It is highly adaptive language tuned to a specific social environment.',
+          'What makes it powerful is compression. People are not just exchanging information when they use slang. They are signaling that the surrounding code is already understood. The sentence is shorter because the invisible scaffolding is larger. In that sense, slang is efficient for the same reason inside jokes are efficient. The real content lives partly outside the words themselves.',
+          'This is also why slang moves so fast online. Digital spaces reward density, speed, and social recognizability. The most successful phrases are the ones that can travel while still feeling like they came from somewhere. But once they become too visible, something drains out of them. They lose the pressure of shared context and become imitation instead of participation.',
+          'I like thinking about slang because it exposes a larger truth about language: meaning is never just in the dictionary definition. It is in who can say something, when they can say it, and what world the sentence assumes without bothering to explain.'
+        ]
+      },
+      {
+        slug: 'what-ai-misses',
+        title: 'What AI Can Replicate, and What It Still Misses',
+        date: 'February 24, 2026',
+        readTime: '6 min read',
+        tags: ['AI', 'meaning', 'voice'],
+        preview: 'A sentence can be perfectly shaped and still feel untouched by any real internal necessity.',
+        dek: 'The gap is not always factual. Sometimes it lives in pressure, intention, and the sense that something had to be said rather than merely could be said.',
+        body: [
+          'I first started noticing this in music before I started noticing it in language. You can correct every note, smooth every edge, align everything perfectly, and end up with a track that sounds less alive than the rough version you started with. Technical precision is not meaningless. It just does not guarantee presence.',
+          'The same thing happens with AI-generated writing. A paragraph can be coherent, balanced, grammatically clean, even elegant in places, and still leave behind the faint feeling that nothing was at stake. The problem is not always that it is wrong. Sometimes the problem is that it is too frictionless. It arrives without residue. It says what a sentence of that kind would usually say, but not with the pressure that made the sentence necessary in the first place.',
+          'This matters because people often talk about meaning as if it were equivalent to successful information transfer. If the sentence communicates the idea, what else is there? Quite a lot, actually. Voice is not just wording. It is the trace of attention, risk, obsession, limitation, preference, memory. It is all the invisible pressure that shapes a line before anyone hears it. That is why two sentences can convey the same claim and still feel completely different in the body.',
+          'AI is exceptionally good at approximating surface relations. It can model pattern, cadence, likely continuation. What it struggles with is not simply truth but situatedness: why this phrasing, from this mind, under these conditions, with this weight behind it. Humans are constantly reading for that even when they cannot articulate it. We hear it in a voice, in a pause, in the part of a sentence that refuses to sound generic.',
+          'I do not find that gap reassuring or apocalyptic. I find it clarifying. It forces a better question than whether a machine can sound human. The better question is what humans are actually detecting when something feels inhabited. Whatever that answer is, it has less to do with polish than people pretend.'
+        ]
+      },
+      {
+        slug: 'interfaces-rank-choices',
+        title: 'Every Interface Quietly Ranks Your Choices',
+        date: 'February 18, 2026',
+        readTime: '4 min read',
+        tags: ['design', 'interfaces', 'behavior'],
+        preview: 'No layout is neutral. Every highlighted button is an argument about what matters most.',
+        dek: 'Design does not merely present options. It gives some of them momentum and leaves others to survive on intention alone.',
+        body: [
+          'It is easy to pretend an interface is just a container for information, something clean and functional that simply helps a user get where they were already trying to go. But interfaces are never that passive. They stage action. They turn some possibilities into the obvious next move and make others feel secondary, excessive, or hidden.',
+          'A bright button, a dim link, a confirmation screen with one easy path and one tiny escape hatch: none of these choices are accidental. They create a hierarchy before the user has consciously decided anything. In that sense, interface design is a language built out of permission, pressure, and prediction. It communicates not only what can be done, but what should probably be done.',
+          'This is part of why good design can feel effortless. It guides behavior so smoothly that the underlying argument disappears. But the disappearance does not make it neutral. It just makes the persuasion elegant. Users often experience this as intuition when really they are responding to a carefully arranged field of signals.',
+          'I keep returning to interfaces because they show how meaning can be built from tiny visual decisions. Weight, spacing, color, timing, visibility: each one looks minor in isolation. Together they shape what a person notices, values, and chooses. They become a grammar of behavior.',
+          'Maybe that is what makes design so interesting. It does not need to announce itself as ideology in order to quietly organize the world.'
+        ]
+      },
+      {
+        slug: 'songs-feel-like-places',
+        title: 'Why Certain Songs Feel Like Places',
+        date: 'October 12, 2025',
+        readTime: '4 min read',
+        tags: ['music', 'memory', 'identity'],
+        preview: 'Some songs don’t feel like sounds. They feel like locations you can step back into.',
+        dek: 'Music sometimes stores memory more precisely than language does.',
+        body: [
+          'There are songs that do not feel like songs anymore. They feel like coordinates. The first chord plays and suddenly you are not where you are. You are somewhere else entirely: a specific car ride, a specific season, a specific version of yourself that does not quite exist anymore.',
+          'I used to think that was just nostalgia, but nostalgia does not fully explain the precision. Music seems unusually good at storing atmosphere. Not just events, but temperature, pacing, emotional tone. A whole environment collapses into a few seconds of sound.',
+          'Part of this might be because music does not translate experience into explanation. It translates it into structure. Rhythm, repetition, harmony: these are patterns the mind can attach emotion to without having to narrate it first.',
+          'Language tries to describe a moment. Music rebuilds its shape.',
+          'That might be why the same song can reopen a memory years later with almost embarrassing accuracy. It is not simply reminding you of the moment. It is reconstructing the emotional architecture that made the moment feel like itself.'
+        ]
+      },
+      {
+        slug: 'internet-new-words',
+        title: 'Why the Internet Invents New Words So Fast',
+        date: 'September 4, 2025',
+        readTime: '5 min read',
+        tags: ['language', 'internet', 'culture'],
+        preview: 'Online language evolves at a speed that would have been impossible a century ago.',
+        dek: 'The internet is basically a giant laboratory for compressed language.',
+        body: [
+          'Every few months a new word appears online and seems to spread instantly. At first it looks like slang, maybe even throwaway slang. But after a while it becomes obvious that something more structural is happening.',
+          'Language on the internet evolves quickly because the environment rewards compression. Posts are short. Attention moves fast. The most successful phrases are the ones that can communicate tone, context, and attitude with as few characters as possible.',
+          'That is why so many online words feel strangely efficient. A single phrase can signal irony, disbelief, sarcasm, self-awareness, and social positioning all at once.',
+          'In other words, the internet is constantly inventing micro-languages optimized for speed.',
+          'What interests me most is that these words do not just describe culture. They actively shape it. The moment a phrase becomes common, it gives people a new way to categorize an experience that previously did not have a clean name.'
+        ]
+      },
+      {
+        slug: 'authenticity-performance',
+        title: 'Why “Authenticity” Online Still Feels Performed',
+        date: 'August 17, 2025',
+        readTime: '5 min read',
+        tags: ['identity', 'internet', 'culture'],
+        preview: 'The internet loves authenticity, but the moment authenticity becomes expected it starts behaving like a style.',
+        dek: 'Even honesty changes shape once an audience is involved.',
+        body: [
+          'People online talk constantly about being authentic. Be real. Be honest. Do not curate too much. But the moment authenticity becomes a social expectation, it starts behaving like another genre of performance.',
+          'You can see it in the patterns: the carefully casual caption, the intentionally imperfect photo, the confession that arrives at just the right moment to feel vulnerable but not chaotic.',
+          'None of this necessarily means people are lying. It just means self-expression changes once it becomes visible to others.',
+          'The strange thing about public spaces is that they reshape the behavior they are meant to reveal. Once people know they are being watched, they begin to anticipate interpretation.',
+          'Authenticity does not disappear in that process. But it becomes entangled with awareness, and awareness inevitably changes the shape of what gets expressed.'
+        ]
+      },
+      {
+        slug: 'interfaces-train-us',
+        title: 'Why Interfaces Quietly Train Us',
+        date: 'July 6, 2025',
+        readTime: '4 min read',
+        tags: ['design', 'technology'],
+        preview: 'Most digital tools claim to give users freedom, but they also teach users how to behave.',
+        dek: 'Every interface contains an invisible lesson about what actions matter.',
+        body: [
+          'When people talk about technology, they usually focus on what it lets us do. The more interesting question is what it teaches us to do.',
+          'Every interface quietly trains its users. A bright button encourages one action. A buried setting discourages another. A notification badge creates urgency even when nothing truly urgent exists.',
+          'Over time these signals accumulate. Users begin to anticipate them automatically. They open apps expecting certain kinds of feedback, certain patterns of interaction, certain rewards for certain behaviors.',
+          'That is why design is never neutral. It is a set of small suggestions repeated until they become habit.',
+          'After enough repetition, the interface stops feeling like a system and starts feeling like intuition.'
+        ]
+      },
+      {
+        slug: 'repetition-truth',
+        title: 'Why Repetition Makes Things Feel True',
+        date: 'May 28, 2025',
+        readTime: '4 min read',
+        tags: ['psychology', 'belief'],
+        preview: 'Sometimes the difference between an idea and a belief is simply how often we hear it.',
+        dek: 'Repetition quietly strengthens the feeling of truth.',
+        body: [
+          'There is a strange effect where statements start to feel more believable simply because they appear repeatedly. The content does not change. The familiarity does.',
+          'You can see it everywhere: advertising, politics, internet discourse, even casual conversation. The brain often treats familiarity as a shortcut for reliability. If something appears often enough, it begins to feel stable.',
+          'That does not mean repetition creates truth. But it does create the sensation of certainty.',
+          'Which means that in environments where information moves quickly and repeats endlessly, belief can start to form before careful evaluation ever begins.',
+          'I keep thinking that this is one of the quietest ways culture shapes people. Not by persuading them all at once, but by making certain ideas feel increasingly normal until they stop feeling like ideas at all.'
+        ]
+      },
+      {
+        slug: 'voices-feel-human',
+        title: 'Why Certain Voices Feel Immediately Human',
+        date: 'April 9, 2025',
+        readTime: '4 min read',
+        tags: ['voice', 'music', 'perception'],
+        preview: 'Some voices feel human instantly, even before we understand the words.',
+        dek: 'Tiny imperfections often carry more emotional information than technical precision.',
+        body: [
+          'You can sometimes tell within seconds whether a voice feels human in a deep way. It is not just about pitch or tone. It is about texture.',
+          'A small crack in a note. A breath taken slightly too early. A moment where the voice almost breaks and then recovers. Those details carry information.',
+          'They reveal effort, emotion, physical presence. Perfectly polished sound can be impressive, but it often loses those signals. Once everything becomes smooth, the voice starts to feel less like a person and more like a product.',
+          'That is what keeps interesting me about recorded sound. The details that make a voice feel alive are often the same details traditional production tries hardest to eliminate.',
+          'Maybe what people call imperfection is sometimes just evidence that a real body was there.'
+        ]
+      }
+    ];
+
+    posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    const featuredGrid = document.getElementById('featured-grid');
+    const archiveGrid = document.getElementById('archive-grid');
+    const miniArchive = document.getElementById('mini-archive');
+const archiveToggle = document.getElementById('archive-toggle');
+const MINI_ARCHIVE_VISIBLE_COUNT = 4;
+    const postPage = document.getElementById('post-page');
+    const pages = {
+      home: document.getElementById('home-page'),
+      archive: document.getElementById('archive-page'),
+      about: document.getElementById('about-page'),
+      post: document.getElementById('post-page')
+    };
+    const navLinks = document.querySelectorAll('[data-nav]');
+
+    function createPostCard(post) {
+      return `
+        <article class="post-card">
+          <div class="meta">${post.date} · ${post.readTime}</div>
+          <h3 class="post-title">${post.title}</h3>
+          <p class="post-preview">${post.preview}</p>
+          <div class="tag-row">
+            ${post.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+          </div>
+          <a class="button" href="#post/${post.slug}">Open article</a>
+        </article>
+      `;
+    }
+
+    function renderHome() {
+  featuredGrid.innerHTML = posts.slice(0, 4).map(createPostCard).join('');
+
+  miniArchive.innerHTML = posts.map((post, index) => `
+    <a class="archive-link ${index >= MINI_ARCHIVE_VISIBLE_COUNT ? 'hidden-archive-item' : ''}" href="#post/${post.slug}">
+      <div class="archive-mini-title">${post.title}</div>
+      <div class="meta">${post.date}</div>
+    </a>
+  `).join('');
+
+  const hasExtraPosts = posts.length > MINI_ARCHIVE_VISIBLE_COUNT;
+
+  archiveToggle.style.display = hasExtraPosts ? 'inline-flex' : 'none';
+  archiveToggle.textContent = 'Show more';
+  archiveToggle.setAttribute('aria-expanded', 'false');
+
+  if (!hasExtraPosts) return;
+
+  archiveToggle.onclick = () => {
+    const hiddenItems = miniArchive.querySelectorAll('.hidden-archive-item');
+    const isExpanded = archiveToggle.getAttribute('aria-expanded') === 'true';
+
+    hiddenItems.forEach(item => {
+      item.style.display = isExpanded ? 'none' : 'block';
+    });
+
+    archiveToggle.textContent = isExpanded ? 'Show more' : 'Show less';
+    archiveToggle.setAttribute('aria-expanded', String(!isExpanded));
+  };
+}
+
+    function renderArchive() {
+      archiveGrid.innerHTML = posts.map(createPostCard).join('');
+    }
+
+    function renderPost(post) {
+      if (!post) {
+        postPage.innerHTML = `
+          <div class="post-shell">
+            <div class="post-head">
+              <div class="section-label">Not found</div>
+              <h2 class="section-title">That post doesn’t exist.</h2>
+              <p class="empty-state">Go back to the archive and pick another article.</p>
+            </div>
+            <div class="article-nav">
+              <a class="button" href="#archive">Back to archive</a>
+              <a class="button" href="#home">Back home</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentIndex = posts.findIndex(item => item.slug === post.slug);
+      const prevPost = posts[currentIndex - 1] || null;
+      const nextPost = posts[currentIndex + 1] || null;
+
+      postPage.innerHTML = `
+        <article class="post-shell">
+          <header class="post-head">
+            <a class="button" href="#archive">Back to archive</a>
+            <div class="meta" style="margin-top:18px;">${post.date} · ${post.readTime}</div>
+            <h2 class="article-title">${post.title}</h2>
+            <p class="article-dek">${post.dek}</p>
+            <div class="tag-row" style="margin-top:18px; margin-bottom:0;">
+              ${post.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
+          </header>
+
+          <div class="article-body">
+            ${post.body.map((paragraph, index) => `<p class="${index === 0 ? 'dropcap' : ''}">${paragraph}</p>`).join('')}
+          </div>
+
+          <div class="article-nav">
+            ${prevPost ? `<a class="button" href="#post/${prevPost.slug}">← ${prevPost.title}</a>` : `<a class="button" href="#home">Back home</a>`}
+            ${nextPost ? `<a class="button" href="#post/${nextPost.slug}">${nextPost.title} →</a>` : `<a class="button" href="#archive">View all posts</a>`}
+          </div>
+
+          <footer class="footer">
+            <div class="footer-note">Signal & Static</div>
+            <div class="footer-note">a blog about language, music, AI, attention, and design</div>
+          </footer>
+        </article>
+      `;
+    }
+
+    function showPage(pageName) {
+      Object.values(pages).forEach(page => page.classList.remove('active'));
+      pages[pageName].classList.add('active');
+
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.nav === pageName);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function router() {
+      const hash = window.location.hash || '#home';
+
+      if (hash === '#home') {
+        showPage('home');
+        return;
+      }
+
+      if (hash === '#archive') {
+        showPage('archive');
+        return;
+      }
+
+      if (hash === '#about') {
+        showPage('about');
+        return;
+      }
+
+      if (hash.startsWith('#post/')) {
+        const slug = hash.replace('#post/', '').trim();
+        const post = posts.find(item => item.slug === slug);
+        renderPost(post);
+        showPage('post');
+        return;
+      }
+
+      showPage('home');
+    }
+
+    renderHome();
+    renderArchive();
+    router();
+    window.addEventListener('hashchange', router);
+  </script>
+</body>
+</html>
